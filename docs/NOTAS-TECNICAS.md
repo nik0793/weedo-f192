@@ -111,3 +111,23 @@ Error que hay que evitar: `M132 X Y Z A B` después de mover el cabezal al centr
 - El bootloader de la imagen completa (0x1F000–0x1FF15) es idéntico byte a byte a `ATmegaBOOT_168_atmega1280.hex` de Arduino.
 - Archivos de prueba de tamaño creciente en la máquina real: los de 512 bytes o menos imprimían, cualquiera más grande volvía al menú, hasta encontrar el control del comando 157.
 - Documentación archivada de Weedo en el Wayback Machine (weedo.ltd y la wiki weedotina2.com).
+
+
+## Compensación Z entre sensor y boquilla (verificada en impresión real, diciembre de 2026)
+
+En la WEEDO F192 probada, el sensor Z está fijado al carro y su altura queda prácticamente alineada con la punta del nozzle. Durante la impresión, el sensor podía rozar el filamento ya depositado. Se necesitaba una separación adicional de 2,0 mm entre el sensor y la superficie impresa, sin modificar la mecánica ni perder la altura efectiva de la primera capa.
+
+**Solución implementada en `cura/plugins/X3GWriter/X3GWriter.py`:**
+
+- Constante `WEEDO_Z_OFFSET_MM = 2.0`.
+- La transformación se ejecuta sobre el G-code completo de Cura, antes de escribir el temporal que procesa GPX.
+- Se activa después del marcador de recuperación de home `M132 Z A B`.
+- Suma +2,0 mm a las coordenadas Z absolutas de movimientos G0/G1/G2/G3 y a `G92 Z`.
+- No altera movimientos Z relativos (`G91`), que son desplazamientos y no coordenadas absolutas.
+- No cambia la secuencia de homing ni las funciones de cabecera X3G y reordenamiento de herramientas.
+
+**Validación práctica:** se compararon dos archivos X3G generados con y sin la transformación; el offset fue visible en los comandos X3G. Luego el usuario imprimió el archivo corregido en la F192, confirmó que pudo dejar el nozzle a la altura correcta y realizó una impresión satisfactoria sin cambiar la mecánica.
+
+**Advertencia de calibración:** no utilizar la opción del menú de la impresora `Maintenance → Nozzle gap adjustment` para esta corrección. La altura se resuelve mediante el offset del perfil y la calibración normal de nivelación/primera capa. Consultar [manual/calibracion-z-f192.html](../manual/calibracion-z-f192.html).
+
+La compensación de +2,0 mm corresponde a la máquina validada. Si se instala el perfil en otra F192, verificar cuidadosamente la primera capa antes de imprimir piezas largas.
