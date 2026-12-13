@@ -139,3 +139,10 @@ La mayoría de las escuelas **no necesita tocar el firmware**. Solo si la máqui
 ## Créditos y licencias
 
 Armado en 2026 por nik0793 y colaboradores a partir de máquinas reales de escuelas técnicas, desensamblando el firmware de fábrica y reconstruyendo la documentación perdida de Weedo. Detalle de licencias de cada parte en [LICENCIAS.md](LICENCIAS.md). Correcciones y aportes: abrir un *issue* en este repositorio.
+
+
+## Calibración Z: advertencia importante
+
+El perfil incorpora una compensación Z de **+2,0 mm**, probada en una WEEDO F192 real y confirmada mediante una impresión correcta sin modificar la mecánica. Para conservar esa corrección, instalá el X3GWriter incluido en este repositorio.
+
+**No utilizar `Maintenance → Nozzle gap adjustment`** para ajustar la separación sensor/nozzle: puede alterar la altura efectiva de impresión. Seguí la [guía específica de calibración Z](manual/calibracion-z-f192.html), que incluye el procedimiento y las advertencias.
