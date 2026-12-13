@@ -116,3 +116,6 @@ Complemento original: [Ghostkeeper/X3GWriter](https://github.com/Ghostkeeper/X3G
 +			out.append(bytes([134, early_tools[-1]]))  # recien ahora la boquilla elegida
 +	return bytes().join(out) + data[end:]
 ```
+
+
+7. **Compensación de altura Z de +2,0 mm (validada en una WEEDO F192 real, diciembre de 2026).** El sensor Z está montado en el carro y queda prácticamente a la misma altura que la punta de la boquilla. La compensación se aplica en el G-code completo antes de GPX: después de `M132 Z A B`, se suma +2,0 mm a las coordenadas Z absolutas y a los valores Z de `G92`; los movimientos Z relativos se conservan. En esta máquina Z positivo baja la cama. El usuario confirmó que, con esta versión, pudo ajustar la altura correcta del nozzle e imprimir correctamente sin modificar la mecánica. **No usar Maintenance → Nozzle gap adjustment para resolver este problema**: esa opción altera la relación mecánica nozzle/cama y no sustituye la compensación del perfil. Ver [guía de calibración Z](../../manual/calibracion-z-f192.html).
