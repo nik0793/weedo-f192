@@ -19,6 +19,44 @@ import UM.Platform
 
 illegal_characters = r"[^\x01-\x7F]+"  # GPX isn't able to handle characters other than 0-127. For safety I'll disallow 0x00 too.
 
+
+# WEEDO F192: compensacion Z validada en una impresion real.
+WEEDO_Z_OFFSET_MM = 2.0
+
+
+def weedo_apply_z_offset(gcode, offset=WEEDO_Z_OFFSET_MM):
+	"""Compensa 2 mm despues de recuperar el home de Z en la WEEDO F192."""
+	result = []
+	absolute = True
+	enabled = False
+	z_word = re.compile(r"(?i)(?<![A-Z0-9_])Z([+-]?(?:\d+(?:\.\d*)?|\.\d+))")
+
+	for line in gcode.splitlines(keepends=True):
+		body, separator, comment = line.partition(";")
+		match = re.match(r"^\s*([GMT]\d+(?:\.\d+)?)\b", body, re.IGNORECASE)
+		command = match.group(1).upper() if match else None
+
+		if command == "G90":
+			absolute = True
+		elif command == "G91":
+			absolute = False
+
+		if enabled and command in ("G0", "G00", "G1", "G01", "G2", "G02", "G3", "G03", "G92"):
+			if command == "G92" or absolute:
+				def replace_z(word):
+					value = float(word.group(1)) + offset
+					formatted = f"{value:.6f}".rstrip("0").rstrip(".")
+					return "Z" + formatted
+				body = z_word.sub(replace_z, body)
+
+		result.append(body + (separator + comment if separator else ""))
+
+		if command == "M132" and all(re.search(r"(?i)\b" + axis + r"\b", body) for axis in ("Z", "A", "B")):
+			enabled = True
+
+	return "".join(result)
+
+
 class X3GWriter(MeshWriter):
 	"""
 	Write the X3G data to a stream.
