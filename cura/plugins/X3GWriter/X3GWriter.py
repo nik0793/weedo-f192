@@ -35,6 +35,7 @@ class X3GWriter(MeshWriter):
 			UM.PluginRegistry.PluginRegistry.getInstance().getPluginObject("GCodeWriter").write(stringio, None)
 			stringio.seek(0)
 			gcode_data = stringio.read()
+			gcode_data = weedo_apply_z_offset(gcode_data)
 			gcode_data = re.sub(illegal_characters, "", gcode_data)
 			temp_gcode = tempfile.NamedTemporaryFile("w", delete=False)
 			temp_gcode.write(gcode_data)
