@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibración Z — WEEDO F192</title>
+<style>
+:root{--ink:#172033;--muted:#526078;--blue:#1459a6;--pale:#edf4fc;--red:#a32020;--redbg:#fff0f0;--green:#17613c;--greenbg:#edf8f1;--line:#d9e1ec}
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+main{max-width:900px;margin:32px auto;padding:0 20px}
+header{background:#142c4c;color:#fff;padding:34px 38px;border-radius:16px}
+header small{color:#b9d7fa;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+h1{font-size:34px;line-height:1.15;margin:10px 0}
+header p{color:#e3edfa;margin:8px 0 0}
+section,.notice{background:white;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:18px 0}
+h2{font-size:22px;margin:0 0 12px;color:#153b68}
+h3{margin:16px 0 6px;font-size:17px}
+p{margin:8px 0}ul,ol{padding-left:22px}li{margin:6px 0}
+.notice{border:2px solid #e2a0a0;background:var(--redbg);color:#641717}
+.notice strong{color:var(--red);font-size:18px}
+.good{background:var(--greenbg);border-color:#b9dfc7;color:#174c32}
+.callout{background:var(--pale);border-left:4px solid var(--blue);padding:13px 16px;margin:14px 0}
+code{background:#edf0f5;padding:2px 5px;border-radius:4px;font-family:Consolas,monospace}
+.diagram{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.diagram>div{border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
+.sensor{display:inline-block;border:2px solid #1459a6;padding:8px 14px;border-radius:7px;font-weight:700}
+.nozzle{font-size:24px;color:#b05b00;margin:8px}
+.bed{height:9px;background:#65748b;border-radius:5px;margin:6px 18px}
+.caption{font-size:13px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
+@media(max-width:600px){header{padding:25px 22px}h1{font-size:28px}.diagram{grid-template-columns:1fr}section,.notice{padding:20px}}
+@media print{body{background:#fff}main{margin:0 auto;max-width:none;padding:0}header,section,.notice{break-inside:avoid;box-shadow:none}header{border-radius:0}section,.notice{margin:12px 0}}
+</style>
+</head>
+<body><main>
+<header>
+<small>Ficha técnica · WEEDO F192</small>
+<h1>Calibración de altura Z<br>Sensor y nozzle</h1>
+<p>Procedimiento para conservar la separación correcta entre el sensor Z y la punta de la boquilla usando el perfil de Cura y X3GWriter corregido.</p>
+</header>
+
+<div class="notice">
+<strong>ATENCIÓN — NO USAR “Nozzle gap adjustment”</strong>
+<p>No ejecutar la opción <b>Maintenance → Nozzle gap adjustment</b> del menú de la impresora para corregir la separación sensor/nozzle. Esa función modifica la relación mecánica de altura y puede dejar la boquilla demasiado baja o alterar la primera capa. Esta F192 utiliza la compensación de software incluida en el X3GWriter de este repositorio.</p>
+</div>
+
+<section>
+<h2>1. ¿Qué corrige esta modificación?</h2>
+<p>El sensor Z está montado fijo en el carro del cabezal. En la máquina validada, la cara del sensor quedaba prácticamente a la misma altura que la punta del nozzle. Durante la impresión podía rozar el filamento recién depositado.</p>
+<div class="diagram">
+<div><b>Antes de la corrección</b><div style="margin:18px"><span class="sensor">SENSOR Z</span><div class="nozzle">▼ nozzle</div><div class="bed"></div></div><p class="caption">Separación insuficiente respecto de la pieza.</p></div>
+<div><b>Con offset +2 mm</b><div style="margin:18px"><span class="sensor">SENSOR Z</span><div style="height:12px"></div><div class="nozzle">▼ nozzle</div><div class="bed"></div></div><p class="caption">El sensor queda 2 mm más alto respecto de la superficie de impresión.</p></div>
+</div>
+<div class="callout"><b>Solución:</b> el plugin desplaza +2,0 mm las coordenadas Z absolutas de impresión después de recuperar el home. En esta impresora, Z positivo baja la cama; el desplazamiento mantiene la altura efectiva de la boquilla y deja la cama 2 mm más abajo respecto del sensor.</div>
+</section>
+
+<section>
+<h2>2. Instalación correcta</h2>
+<ol>
+<li>Cerrar Cura.</li>
+<li>Hacer una copia del archivo <code>X3GWriter.py</code> que está instalado actualmente.</li>
+<li>Copiar el archivo del repositorio <code>cura/plugins/X3GWriter/X3GWriter.py</code> a la carpeta del plugin de Cura, reemplazando únicamente el archivo anterior.</li>
+<li>No reemplazar <code>gpx.exe</code>, <code>plugin.json</code>, el perfil de impresora ni los demás archivos del plugin.</li>
+<li>Abrir Cura y generar el archivo desde el perfil <b>WEEDO F192</b>. Guardar como <code>.x3g</code>.</li>
+</ol>
+<p class="caption">No actualizar X3GWriter desde Marketplace: se perderían las modificaciones específicas de la F192.</p>
+</section>
+
+<section>
+<h2>3. Calibración y comprobación</h2>
+<ol>
+<li>Verificar que la cama esté correctamente nivelada desde la pantalla: <b>Ajustes → Nivelar plato de impresión</b>. Seguir el procedimiento de nivelación indicado por la máquina.</li>
+<li>Comprobar que el perfil WEEDO F192 y el X3GWriter de este repositorio estén instalados.</li>
+<li>En Cura, laminar una pieza de prueba sencilla y guardar el archivo X3G.</li>
+<li>Iniciar la impresión observando el homing y la purga. No intervenir ni modificar la secuencia de inicio del perfil.</li>
+<li>Observar la primera capa: el nozzle debe depositar material de forma continua, sin arrastrarlo ni quedar excesivamente separado.</li>
+<li>Si la primera capa no es correcta, detener la impresión y revisar nivelación, perfil instalado y versión del plugin. No compensar usando “Nozzle gap adjustment”.</li>
+</ol>
+<div class="notice"><strong>Primera prueba: supervisión obligatoria.</strong><p>La primera impresión después de instalar o reinstalar el plugin debe hacerse bajo observación. Detener el trabajo si la boquilla se acerca demasiado a la cama, golpea o no deposita correctamente.</p></div>
+</section>
+
+<section>
+<h2>4. Qué hace técnicamente el plugin</h2>
+<ul>
+<li>Offset fijo: <b>+2,0 mm</b> (<code>WEEDO_Z_OFFSET_MM = 2.0</code>).</li>
+<li>Se activa después de <code>M132 Z A B</code>, marcador de recuperación del home usado por el perfil.</li>
+<li>Corrige coordenadas Z absolutas de movimientos G0/G1/G2/G3 y valores Z de G92.</li>
+<li>Conserva los movimientos Z relativos.</li>
+<li>No altera la secuencia de homing, la cabecera X3G ni la corrección de cambios de herramienta.</li>
+</ul>
+<p>La transformación ocurre antes de que GPX convierta el G-code a X3G.</p>
+</section>
+
+<section class="good">
+<h2>5. Estado de validación</h2>
+<p><b>Validado en una WEEDO F192 real, diciembre de 2026.</b> Se compararon archivos X3G antes y después de la modificación y se comprobó el desplazamiento de coordenadas. Luego se imprimió el archivo corregido: el usuario confirmó que pudo ajustar el nozzle a la altura correcta y completar una impresión sin modificar la mecánica.</p>
+<p><b>Importante:</b> los +2,0 mm son el valor confirmado para la máquina probada. En otra F192, verificar la primera capa cuidadosamente antes de realizar una impresión larga.</p>
+</section>
+
+<footer>Documentación del proyecto WEEDO F192 · github.com/nik0793/weedo-f192<br>Esta ficha complementa la guía general; no reemplaza las indicaciones de seguridad del fabricante.</footer>
+</main></body></html>
